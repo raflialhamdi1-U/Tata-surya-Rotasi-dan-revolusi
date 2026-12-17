@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jelajah Tata Surya - Kelas 5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Trebuchet MS',system-ui,sans-serif;background:#1d1b5e;color:#1d1b5e;padding:12px;line-height:1.5}
+main,header,nav{max-width:620px;margin:auto}
+header{color:#fff;text-align:center}header h1{color:#ffd43b;font-size:1.7rem}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;margin-bottom:12px}
+button{min-height:52px;padding:8px 12px;font-size:1rem;font-weight:bold;font-family:inherit;border:3px solid #6c4cf1;border-radius:16px;background:#fff;color:#1d1b5e;cursor:pointer}
+button:focus-visible{outline:4px solid #ff8a00}
+button.aktif,button.utama{background:#ffd43b;border-color:#ff8a00}
+button.benar{background:#c6f6bf;border-color:#21863a}
+button.salah{background:#ffd0d0;border-color:#c92a2a}
+section{background:#fff;border-radius:22px;padding:18px}
+h2{color:#6c4cf1;margin-bottom:8px}h3{margin:18px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.kolom button{display:block;width:100%;margin-top:10px;text-align:left}
+.info{background:#eeeaff;border-radius:14px;padding:12px;margin-top:10px}
+.langit{position:relative;width:240px;height:240px;margin:12px auto;background:#0d0c33;border-radius:18px}
+.langit div{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+input[type=range]{width:100%;height:40px}
+input,select,textarea{font-size:1rem;font-family:inherit;padding:10px;border:2px solid #6c4cf1;border-radius:12px;width:100%}
+</style>
+</head>
+<body>
+<header><h1>🚀 Jelajah Tata Surya</h1><p>IPA Kelas 5 · Rotasi dan Revolusi Bumi</p></header>
+<nav id="menu"></nav>
+<main><section id="isi" aria-live="polite"></section></main>
+<script>
+const $ = id => document.getElementById(id);
+const acak = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+const isi = $("isi");
+const planet = [
+ ["Merkurius","⚫","88 hari","Terdekat dengan Matahari"],["Venus","🟠","225 hari","Planet terpanas"],
+ ["Bumi","🌍","365¼ hari","Tempat hidup manusia"],["Mars","🔴","687 hari","Planet merah"],
+ ["Yupiter","🟤","±12 tahun","Planet terbesar"],["Saturnus","🪐","±29 tahun","Cincinnya paling terkenal"],
+ ["Uranus","🔵","±84 tahun","Sumbunya sangat miring"],["Neptunus","🌀","±165 tahun","Terjauh dari Matahari"]];
+
+const halaman = {
+"🏠 Mulai"(){
+ isi.innerHTML = `<h2>Assalamu’alaikum, penjelajah!</h2>
+ <p>Renungkan QS. Ali ‘Imran: 190–191 dan QS. Yasin: 38–40 tentang keteraturan langit ciptaan Allah.</p>
+ <h3>Setelah belajar, kamu bisa:</h3><p>✅ mengurutkan planet<br>✅ menjelaskan siang dan malam<br>✅ menjelaskan tahun kabisat dan musim<br>✅ menilai pernyataan dan model tata surya</p>
+ <h3>Jawab dulu: siapa mengelilingi siapa?</h3><div class="grid"><button id="a">Matahari mengelilingi Bumi</button><button id="b">Bumi mengelilingi Matahari</button></div><div id="h"></div>`;
+ const cek = ok => $("h").innerHTML = `<p class="info">${ok?"🎉 Betul! Matahari adalah pusat tata surya.":"🤔 Terlihatnya begitu, tetapi sebenarnya Bumi yang mengelilingi Matahari."}</p>`;
+ $("a").onclick = () => cek(false); $("b").onclick = () => cek(true);
+},
+"🪐 Planet"(){
+ isi.innerHTML = `<h2>Keluarga Matahari</h2><p>Ketuk planet untuk mengenalnya.</p><div class="grid" id="p"></div><div id="h"></div>
+ <h3>🎮 Urutkan dari yang terdekat</h3><div class="grid" id="u"></div><p class="info" id="s">Ketuk planet pertama.</p>`;
+ planet.forEach(([n,e,r,k],i) => {
+  const b = document.createElement("button"); b.textContent = e+" "+n;
+  b.onclick = () => $("h").innerHTML = `<p class="info"><b>${i+1}. ${n}</b> · planet ${i<4?"dalam":"luar"}<br>Revolusi: ${r}<br>${k}</p>`;
+  $("p").appendChild(b);
+ });
+ let n = 0;
+ acak(planet).forEach(p => {
+  const b = document.createElement("button"); b.textContent = p[1]+" "+p[0];
+  b.onclick = () => {
+   if(b.disabled) return;
+   if(p === planet[n]){ b.className="benar"; b.textContent = ++n+". "+p[0]; b.disabled = true;
+    $("s").textContent = n===8 ? "🏆 Hebat! Urutanmu lengkap. Makin jauh dari Matahari, makin lama revolusinya." : "Benar, lanjutkan!";
+   } else $("s").textContent = "Belum tepat, coba planet lain.";
+  };
+  $("u").appendChild(b);
+ });
+},
+"🌗 Rotasi"(){
+ isi.innerHTML = `<h2>Siang dan malam</h2><p>Geser untuk memutar Bumi (dilihat dari atas Kutub Utara). Titik merah adalah Indonesia.</p>
+ <div class="langit"><div style="left:25px;top:120px;font-size:2rem">☀️</div>
+ <div style="left:150px;top:120px;width:130px;height:130px;background:linear-gradient(90deg,#4dc3ff 50%,#173058 50%)"></div>
+ <div id="t" style="width:20px;height:20px;background:#ff3b30;border:2px solid #fff"></div></div>
+ <input type="range" id="r" min="0" max="360" value="180" aria-label="Putaran Bumi"><p class="info" id="h"></p>
+ <p>Satu putaran ±24 jam, dari barat ke timur.</p>
+ <h3>⏰ Jam di Indonesia</h3><label>Jika di Padang (WIB) pukul <select id="j"></select></label><p class="info" id="w"></p>`;
+ const putar = () => { const a = $("r").value*Math.PI/180;
+  $("t").style.left = 150+50*Math.cos(a)+"px"; $("t").style.top = 120-50*Math.sin(a)+"px";
+  $("h").textContent = Math.cos(a)<0 ? "☀️ Indonesia menghadap Matahari: SIANG" : "🌙 Indonesia membelakangi Matahari: MALAM"; };
+ $("r").oninput = putar; putar();
+ const f = x => String(x%24).padStart(2,"0")+".00";
+ for(let i=0;i<24;i++) $("j").add(new Option(f(i),i));
+ $("j").value = 7;
+ ($("j").onchange = () => { const x=+$("j").value; $("w").textContent = `WITA pukul ${f(x+1)}, WIT (Papua) pukul ${f(x+2)}${x>=22?" (sebagian sudah berganti hari)":""}.`; })();
+},
+"🔄 Revolusi"(){
+ isi.innerHTML = `<h2>Bumi mengelilingi Matahari</h2><p>Geser bulan. Sumbu Bumi miring ±23,5° dan arahnya tetap.</p>
+ <div class="langit"><div style="left:120px;top:120px;width:190px;height:190px;border:2px dashed #888"></div>
+ <div style="left:120px;top:120px;font-size:2.5rem">☀️</div><div id="t" style="font-size:2rem">🌍</div></div>
+ <input type="range" id="r" min="0" max="11" value="5" aria-label="Bulan"><p class="info" id="h"></p>
+ <h3>📅 Cek tahun kabisat</h3><input type="number" id="th" value="2028" aria-label="Tahun"><p class="info" id="k"></p>
+ <p>Sisa ¼ hari × 4 tahun = 1 hari tambahan. Khusus tahun kelipatan 100, harus habis dibagi 400.</p>`;
+ const bln = "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split(" ");
+ const geser = () => { const m=+$("r").value, a=(m-5)*Math.PI/6;
+  $("t").style.left = 120+95*Math.cos(a)+"px"; $("t").style.top = 120-95*Math.sin(a)+"px";
+  const s = m>=5&&m<=7 ? "Belahan utara musim panas, selatan musim dingin." : m==11||m<=1 ? "Belahan selatan musim panas, utara musim dingin." : m<5 ? "Utara musim semi, selatan musim gugur." : "Utara musim gugur, selatan musim semi.";
+  $("h").innerHTML = `<b>${bln[m]}</b>: ${s}<br>Indonesia hanya punya musim hujan dan kemarau.`; };
+ const kab = () => { const y=+$("th").value; $("k").textContent = (y%4==0&&y%100!=0)||y%400==0 ? `${y} tahun kabisat: 366 hari.` : `${y} bukan tahun kabisat: 365 hari.`; };
+ $("r").oninput = geser; $("th").oninput = kab; geser(); kab();
+},
+"🧩 LKPD"(){
+ isi.innerHTML = `<h2>Rotasi atau revolusi?</h2><p>Pilih penyebab tiap peristiwa.</p><div id="l"></div>`;
+ acak([["Siang dan malam","Rotasi"],["Tahun kabisat","Revolusi"],["Matahari tampak terbit di timur","Rotasi"],["Pergantian tahun","Revolusi"],["Perbedaan waktu WIB dan WIT","Rotasi"],["Perubahan musim","Revolusi"]]).forEach(([t,k]) => {
+  const d = document.createElement("div"); d.innerHTML = `<h3>${t}</h3><div class="grid"><button>Rotasi</button><button>Revolusi</button></div>`;
+  d.querySelectorAll("button").forEach(b => b.onclick = () => {
+   d.querySelectorAll("button").forEach(x => x.className="");
+   b.className = b.textContent===k ? "benar" : "salah";
+   b.textContent = b.textContent; });
+  $("l").appendChild(d);
+ });
+},
+"⭐ Kuis"(){
+ // Pilihan pertama = jawaban benar (diacak saat tampil)
+ const soal = [
+ ["Pusat tata surya adalah …",["Matahari","Bumi","Bulan","Bintang kutub"],"Semua planet mengelilingi Matahari."],
+ ["Planet ketiga dari Matahari adalah …",["Bumi","Mars","Venus","Merkurius"],"Urutannya: Merkurius, Venus, Bumi."],
+ ["Gerak Bumi berputar pada porosnya disebut …",["Rotasi","Revolusi","Orbit","Gerhana"],"Rotasi = berputar pada poros."],
+ ["Planet P paling dekat dengan Matahari, revolusinya 88 hari. Planet Q sangat jauh, revolusinya 165 tahun. Kesimpulannya …",["Makin jauh planet, makin lama revolusinya","Makin jauh planet, makin cepat geraknya","Jarak tidak memengaruhi lama revolusi","P planet luar dan Q planet dalam"],"Planet jauh lintasannya lebih panjang dan geraknya lebih lambat."],
+ ["Dina memutar globe di depan senter yang diam. Stiker Indonesia terang, gelap, lalu terang lagi. Artinya …",["Rotasi membuat bagian yang menghadap Matahari berganti","Matahari mengelilingi Bumi","Revolusi menyebabkan musim","Senter mengelilingi globe"],"Yang berputar adalah globe, bukan senter."],
+ ["Mengapa ada tahun kabisat?",["Sisa ¼ hari tiap tahun terkumpul jadi 1 hari","Bumi berhenti berputar sehari","Kalender dibuat sembarang","Bulan berhenti beredar"],"¼ × 4 tahun = 1 hari."],
+ ["Rani: “Siang-malam terjadi karena Matahari mengelilingi Bumi dalam 24 jam.” Penilaianmu?",["Keliru, penyebabnya rotasi Bumi ±24 jam","Benar, Matahari tampak bergerak","Keliru, penyebabnya revolusi 365 hari","Benar, Matahari pusat tata surya"],"Gerak Matahari yang kita lihat hanyalah gerak semu."],
+ ["Model Kelompok A: semua planet berjarak sama dari lampu dan Bumi diam. Penilaianmu?",["Kurang tepat: jarak keliru, Bumi belum berotasi dan berevolusi","Tepat karena mengelilingi Matahari","Tepat karena sederhana","Keliru karena Matahari tidak di tengah"],"Model perlu menunjukkan urutan jarak dan kedua gerak Bumi."]];
+ let daftar = acak(soal), n = 0, skor = 0;
+ const tampil = () => {
+  if(n===daftar.length) return akhir();
+  const [t,o,j] = daftar[n];
+  isi.innerHTML = `<p>Soal ${n+1} dari ${daftar.length} · ⭐ ${skor} benar</p><h3>${t}</h3><div class="kolom" id="o"></div><div id="h"></div>`;
+  acak(o).forEach(x => { const b=document.createElement("button"); b.textContent=x; if(x===o[0]) b.dataset.k=1;
+   b.onclick = () => { const ok = !!b.dataset.k; if(ok) skor++;
+    $("o").querySelectorAll("button").forEach(y => { y.disabled=true; if(y.dataset.k){y.className="benar";y.textContent="✅ "+y.textContent} });
+    if(!ok){ b.className="salah"; b.textContent="❌ "+b.textContent; }
+    $("h").innerHTML = `<p class="info"><b>${ok?"Masya Allah, benar!":"Belum tepat, tetap semangat!"}</b> ${j}</p><div class="kolom"><button class="utama" id="x">Lanjut</button></div>`;
+    $("x").onclick = () => { n++; tampil(); }; };
+   $("o").appendChild(b); });
+ };
+ const akhir = () => {
+  const nilai = Math.round(skor/daftar.length*100);
+  isi.innerHTML = `<h2>${nilai>=70?"🏆 Tuntas!":"🌱 Ayo pelajari lagi!"} Nilai: ${nilai}</h2><p>Benar ${skor} dari ${daftar.length} soal pilihan ganda.</p>
+  <h3>Uraian 1</h3><p>Budi berpendapat musim panas terjadi karena Bumi paling dekat dengan Matahari. Nilailah dan beri dua alasan.</p><textarea rows="3" aria-label="Jawaban 1"></textarea>
+  <details class="info"><summary>Lihat contoh jawaban</summary>Keliru. Musim terutama disebabkan kemiringan sumbu Bumi. Saat belahan utara musim panas, belahan selatan justru musim dingin.</details>
+  <h3>Uraian 2</h3><p>Bandingkan rotasi dan revolusi: gerak, waktu, dan akibatnya.</p><textarea rows="3" aria-label="Jawaban 2"></textarea>
+  <details class="info"><summary>Lihat contoh jawaban</summary>Rotasi: berputar pada poros, ±24 jam, siang-malam dan perbedaan waktu. Revolusi: mengelilingi Matahari, ±365¼ hari, pergantian tahun dan musim.</details>
+  <div class="kolom"><button class="utama" id="x">Ulangi kuis</button></div>`;
+  $("x").onclick = () => halaman["⭐ Kuis"]();
+ };
+ tampil();
+}};
+Object.keys(halaman).forEach(nama => {
+ const b = document.createElement("button"); b.textContent = nama;
+ b.onclick = () => { document.querySelectorAll("nav button").forEach(x => x.className=""); b.className="aktif"; halaman[nama](); };
+ $("menu").appendChild(b);
+});
+$("menu").firstChild.click();
+</script>
+</body>
+</html>
